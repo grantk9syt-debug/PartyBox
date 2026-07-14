@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#12101f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Party Box">
+<title>Party Box 🎉</title>
+<style>
+  :root{
+    --bg:#12101f; --bg2:#1c1930; --card:#242040; --card2:#2e2952;
+    --text:#f2f0ff; --muted:#9a94c2; --accent:#ff5c8a; --accent2:#7c5cff;
+    --green:#3ddc84; --yellow:#ffd23f; --red:#ff4d4d; --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--text);
+    background-image:radial-gradient(circle at 20% 0%,#241d4d 0%,transparent 50%),radial-gradient(circle at 90% 100%,#3a1230 0%,transparent 45%);
+    background-attachment:fixed;
+    min-height:100%; overflow-x:hidden;
+    user-select:none;-webkit-user-select:none;
+  }
+  #app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:16px 16px 32px}
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-height:44px}
+  .topbar h1{font-size:1.25rem;flex:1;letter-spacing:.3px}
+  .iconbtn{
+    background:var(--card);border:none;color:var(--text);font-size:1.1rem;
+    width:42px;height:42px;border-radius:12px;cursor:pointer;flex:none;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .iconbtn:active{transform:scale(.94)}
+  .btn{
+    display:block;width:100%;padding:16px;border:none;border-radius:var(--radius);
+    background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;
+    font-size:1.05rem;font-weight:700;cursor:pointer;letter-spacing:.3px;
+    box-shadow:0 6px 20px rgba(124,92,255,.35); margin-top:12px;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.secondary{background:var(--card);box-shadow:none;color:var(--text)}
+  .btn.green{background:linear-gradient(135deg,#1fae60,var(--green));box-shadow:0 6px 20px rgba(61,220,132,.3)}
+  .btn.red{background:linear-gradient(135deg,#d63333,var(--red));box-shadow:0 6px 20px rgba(255,77,77,.3)}
+  .btn.ghost{background:transparent;border:2px solid var(--card2);box-shadow:none;color:var(--muted)}
+  .btn:disabled{opacity:.4;pointer-events:none}
+  .btnrow{display:flex;gap:10px}
+  .btnrow .btn{flex:1}
+  /* home grid */
+  .gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .gamecard{
+    background:var(--card);border-radius:var(--radius);padding:18px 14px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.05);position:relative;overflow:hidden;
+    min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;
+  }
+  .gamecard:active{transform:scale(.96)}
+  .gamecard .gicon{font-size:2rem;margin-bottom:auto}
+  .gamecard .gname{font-weight:800;font-size:1rem}
+  .gamecard .gtag{font-size:.72rem;color:var(--muted);line-height:1.3}
+  .gamecard::before{content:"";position:absolute;inset:0;opacity:.16;background:var(--gc,var(--accent2))}
+  /* generic card */
+  .panel{background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:12px;border:1px solid rgba(255,255,255,.05)}
+  .hint{color:var(--muted);font-size:.85rem;line-height:1.45;text-align:center;margin:10px 0}
+  .center{text-align:center}
+  /* big word display */
+  .bigword{
+    font-size:clamp(2rem,9vw,3.2rem);font-weight:900;text-align:center;line-height:1.15;
+    display:flex;align-items:center;justify-content:center;min-height:38vh;padding:10px;
+    word-break:break-word;
+  }
+  .megaemoji{font-size:clamp(3.4rem,18vw,6rem);text-align:center;line-height:1.2;padding:16px 6px}
+  .timerbar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin:8px 0}
+  .timerbar>div{height:100%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--red));border-radius:6px;transition:width .2s linear}
+  .clock{font-size:2.4rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+  /* players */
+  .plist{display:flex;flex-direction:column;gap:8px}
+  .prow{display:flex;align-items:center;gap:10px;background:var(--card);padding:12px 14px;border-radius:14px}
+  .prow .pname{flex:1;font-weight:600}
+  .prow .del{background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:4px 8px}
+  .addrow{display:flex;gap:8px;margin-top:12px}
+  .addrow input{
+    flex:1;background:var(--card);border:1px solid var(--card2);border-radius:14px;
+    padding:14px;color:var(--text);font-size:1rem;outline:none;
+  }
+  .chip{
+    display:inline-block;background:var(--card2);border-radius:999px;padding:8px 16px;margin:4px;
+    cursor:pointer;font-size:.92rem;font-weight:600;border:2px solid transparent;
+  }
+  .chip.sel{border-color:var(--accent);background:rgba(255,92,138,.15)}
+  .scorelist{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .scorerow{display:flex;justify-content:space-between;background:var(--card);padding:12px 16px;border-radius:12px;font-weight:600}
+  .scorerow .pts{color:var(--yellow);font-weight:800}
+  .scorerow.winner{border:2px solid var(--yellow)}
+  .answergrid{display:grid;gap:10px;margin-top:14px}
+  .answer{
+    background:var(--card2);border:none;border-radius:14px;padding:15px;color:var(--text);
+    font-size:.98rem;font-weight:600;cursor:pointer;text-align:left;line-height:1.35;
+  }
+  .answer:active{transform:scale(.98)}
+  .answer.correct{background:rgba(61,220,132,.25);border:2px solid var(--green)}
+  .answer.wrong{background:rgba(255,77,77,.25);border:2px solid var(--red)}
+  .tinylabel{font-size:.72rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);text-align:center;margin-bottom:6px}
+  .fade-in{animation:fadein .3s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .pulse{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  /* bottle */
+  .bottlewrap{position:relative;width:min(78vw,340px);aspect-ratio:1;margin:10px auto}
+  .bottleseat{position:absolute;width:70px;text-align:center;font-size:.78rem;font-weight:700;transform:translate(-50%,-50%);color:var(--muted)}
+  .bottleseat.picked{color:var(--yellow);font-size:.9rem}
+  #bottle{position:absolute;left:50%;top:50%;font-size:4.2rem;transform:translate(-50%,-50%) rotate(0deg);transform-origin:center}
+  .spinning{transition:transform 3.2s cubic-bezier(.15,.85,.25,1)}
+  .fullflash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;background:rgba(18,16,31,.96);padding:24px;text-align:center}
+  /* modern SVG icons */
+  .gicon svg{width:36px;height:36px;display:block}
+  .iconbtn svg{width:20px;height:20px}
+  .gamecard .gicon{margin-bottom:auto}
+  /* toggle switch */
+  .togglerow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;border:1px solid rgba(255,255,255,.05)}
+  .togglerow .tlabel{flex:1}
+  .togglerow .tlabel b{display:block;font-size:.95rem}
+  .togglerow .tlabel span{font-size:.75rem;color:var(--muted)}
+  .switch{width:52px;height:30px;border-radius:999px;background:var(--card2);position:relative;transition:background .25s;flex:none;cursor:pointer}
+  .switch::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .25s}
+  .switch.on{background:linear-gradient(135deg,var(--accent2),var(--accent))}
+  .switch.on::after{left:25px}
+  .spicebadge{position:absolute;top:10px;right:10px;font-size:.85rem}
+  /* modal */
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(6px)}
+  .modalbox{background:var(--bg2);border-radius:22px;padding:24px;max-width:380px;width:100%;text-align:center;border:1px solid rgba(255,255,255,.08)}
+  /* tilt feedback overlays */
+  .tiltflash{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;font-size:5rem;pointer-events:none;animation:fadein .15s}
+  .tiltflash.ok{background:rgba(61,220,132,.85)}
+  .tiltflash.skip{background:rgba(255,77,77,.85)}
+  details.peek{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+  details.peek summary{cursor:pointer;font-weight:700;color:var(--muted)}
+  details.peek p{margin-top:10px;line-height:1.8;font-size:.9rem}
+  .ytwrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--radius);overflow:hidden;margin:12px 0;border:1px solid rgba(255,255,255,.08)}
+  .ytwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* v2.0 — modern icons, tilt controls, 18+ mode, expanded Spy */
+/* ============================================================
+   PARTY BOX — modular party-game hub
+   ------------------------------------------------------------
+   To add a new game, call PG.register({...}) with:
+     id, name, icon, tagline, color,
+     needsPlayers (bool), minPlayers (int),
+     start(root, api)  -> render your game into `root`
+   The api gives you: players(), goHome(), setTitle(),
+   shuffle(), deck(), timer helpers, and score screens.
+   Nothing else in the file needs to change.
+   ============================================================ */
+const PG = (() => {
+  const games = [];
+  const appEl = document.getElementById("app");
+  let currentCleanup = null;
+
+  // ---------- storage ----------
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem("pg_"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+    set(k, v){ try{ localStorage.setItem("pg_"+k, JSON.stringify(v)); }catch(e){} }
+  };
+
+  // ---------- players ----------
+  let players = store.get("players", []);
+  const savePlayers = () => store.set("players", players);
+
+  // ---------- 18+ mode ----------
+  let adult = store.get("adult", false);
+
+  // ---------- haptics ----------
+  function buzz(ms=12){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+  document.addEventListener("click", e=>{
+    if(e.target.closest && e.target.closest(".btn,.iconbtn,.answer,.chip,.gamecard,.switch,.prow")) buzz();
+  });
+
+  // ---------- svg icon set ----------
+  const SVG = (paths, extra="") =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${paths}</svg>`;
+  const ICONS = {
+    headsup: SVG('<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 15V9m0 0L2 11m2-2 2 2"/><path d="M20 9v6m0 0 2-2m-2 2-2-2"/>'),
+    trivia:  SVG('<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'),
+    cards:   SVG('<rect x="4" y="6" width="12" height="15" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v13"/>'),
+    spy:     SVG('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'),
+    clock:   SVG('<circle cx="12" cy="14" r="8"/><path d="M12 11v3l2.5 1.5"/><path d="M9 2h6"/><path d="M12 2v3"/>'),
+    bottle:  SVG('<path d="M10 2h4v5c0 1.2 3 2.2 3 5v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8c0-2.8 3-3.8 3-5V2z"/><path d="M7 14h10"/>'),
+    users:   SVG('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+    flame:   SVG('<path d="M12 22c4.4 0 7-2.9 7-7 0-3-1.8-5.2-3.5-7C13.9 6.3 13 4.5 13 2c-3 2-4.2 5-4 7.5-1.2-.5-2-1.5-2.5-3C4.9 8.6 5 11 5 15c0 4.1 2.6 7 7 7z"/>'),
+    mic:     SVG('<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>')
+  };
+
+  // ---------- utils ----------
+  const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls)e.className=cls; if(html!==undefined)e.innerHTML=html; return e; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  // deck: draws without repeats until exhausted, then reshuffles
+  function deck(items){
+    let pool = shuffle(items);
+    return { draw(){ if(!pool.length) pool = shuffle(items); return pool.pop(); } };
+  }
+
+  // interval timer helper (auto-cleaned on screen change)
+  const activeTimers = [];
+  function every(ms, fn){ const id=setInterval(fn,ms); activeTimers.push(id); return id; }
+  function after(ms, fn){ const id=setTimeout(fn,ms); activeTimers.push(id); return id; }
+  function clearTimers(){ activeTimers.forEach(id=>{clearInterval(id);clearTimeout(id);}); activeTimers.length=0; }
+
+  // tiny beep via WebAudio
+  let actx = null;
+  function beep(freq=880, dur=0.12, vol=0.15){
+    try{
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.frequency.value=freq; o.type="sine"; g.gain.value=vol;
+      o.connect(g); g.connect(actx.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime+dur);
+      o.stop(actx.currentTime+dur);
+    }catch(e){}
+  }
+
+  // ---------- screen framework ----------
+  function onCleanup(fn){ currentCleanup = fn; } // run when leaving current screen
+  function screen(title, {back=true, onBack=null}={}){
+    clearTimers();
+    if(currentCleanup){ try{currentCleanup();}catch(e){} currentCleanup=null; }
+    appEl.innerHTML="";
+    const bar = el("div","topbar");
+    if(back){
+      const b = el("button","iconbtn","‹");
+      b.style.fontSize="1.6rem";
+      b.onclick = () => onBack ? onBack() : home();
+      bar.appendChild(b);
+    }
+    bar.appendChild(el("h1",null,esc(title)));
+    appEl.appendChild(bar);
+    const body = el("div","fade-in");
+    appEl.appendChild(body);
+    return body;
+  }
+
+  // full-screen flash overlay (e.g., round results)
+  function flash(html, ms=1400){
+    const f = el("div","fullflash fade-in",html);
+    document.body.appendChild(f);
+    after(ms,()=>f.remove());
+  }
+
+  // ---------- score helpers ----------
+  function scoreBoard(scores){ // scores: [{name, pts}]
+    const wrap = el("div","scorelist");
+    const max = Math.max(...scores.map(s=>s.pts));
+    [...scores].sort((a,b)=>b.pts-a.pts).forEach(s=>{
+      const r = el("div","scorerow"+(s.pts===max&&max>0?" winner":""));
+      r.appendChild(el("span",null,esc(s.name)));
+      r.appendChild(el("span","pts",s.pts+" pt"+(s.pts===1?"":"s")));
+      wrap.appendChild(r);
+    });
+    return wrap;
+  }
+
+  function endScreen(gameName, scores, replayFn){
+    const body = screen(gameName);
+    const winner = [...scores].sort((a,b)=>b.pts-a.pts)[0];
+    body.appendChild(el("div","megaemoji","🏆"));
+    body.appendChild(el("div","center",`<h2 style="margin-bottom:4px">${esc(winner.name)} wins!</h2>`));
+    body.appendChild(scoreBoard(scores));
+    const again = el("button","btn","Play again");
+    again.onclick = replayFn;
+    body.appendChild(again);
+    const homeB = el("button","btn secondary","Back to games");
+    homeB.onclick = home;
+    body.appendChild(homeB);
+  }
+
+  // ---------- player management screen ----------
+  function playersScreen(next){ // next: fn called with players when confirmed (optional)
+    const body = screen("Players");
+    body.appendChild(el("p","hint","Add everyone who's playing. Saved for next time."));
+    const list = el("div","plist");
+    body.appendChild(list);
+
+    function render(){
+      list.innerHTML="";
+      players.forEach((p,i)=>{
+        const row = el("div","prow");
+        row.appendChild(el("span",null,"🎈"));
+        row.appendChild(el("span","pname",esc(p)));
+        const d = el("button","del","✕");
+        d.onclick=()=>{players.splice(i,1);savePlayers();render();};
+        row.appendChild(d);
+        list.appendChild(row);
+      });
+      if(!players.length) list.appendChild(el("p","hint","No players yet — add some below!"));
+    }
+    render();
+
+    const addrow = el("div","addrow");
+    const input = el("input");
+    input.placeholder="Name…"; input.maxLength=20; input.autocapitalize="words";
+    const addB = el("button","iconbtn","＋");
+    function add(){
+      const v=input.value.trim();
+      if(!v) return;
+      if(players.some(p=>p.toLowerCase()===v.toLowerCase())){ input.value=""; return; }
+      players.push(v); savePlayers(); input.value=""; render(); input.focus();
+    }
+    addB.onclick=add;
+    input.onkeydown=e=>{if(e.key==="Enter")add();};
+    addrow.appendChild(input); addrow.appendChild(addB);
+    body.appendChild(addrow);
+
+    if(next){
+      const go = el("button","btn","Done — let's play");
+      go.onclick=()=>next(players);
+      body.appendChild(go);
+    }
+  }
+
+  // guard: ensure enough players before launching a game
+  function launch(game){
+    if(game.needsPlayers && players.length < (game.minPlayers||2)){
+      playersScreen(ps=>{
+        if(ps.length >= (game.minPlayers||2)) startGame(game);
+        else alert(`${game.name} needs at least ${game.minPlayers||2} players.`);
+      });
+      return;
+    }
+    startGame(game);
+  }
+  function startGame(game){
+    const api = {
+      players: () => [...players],
+      editPlayers: playersScreen,
+      goHome: home,
+      screen, flash, el, esc, shuffle, pick, deck,
+      every, after, clearTimers, beep, buzz, onCleanup,
+      adult: () => adult,
+      scoreBoard, endScreen: (scores,replay)=>endScreen(game.name,scores,replay),
+      store
+    };
+    game.start(api);
+  }
+
+  // ---------- confirm modal ----------
+  function confirmModal(title, text, okLabel, onOk){
+    const m = el("div","modal");
+    const box = el("div","modalbox fade-in",
+      `<div class="megaemoji" style="font-size:3rem">🔞</div>
+       <h2 style="margin:8px 0">${esc(title)}</h2>
+       <p class="hint">${esc(text)}</p>`);
+    const ok = el("button","btn",esc(okLabel));
+    ok.onclick=()=>{ m.remove(); onOk(); };
+    const no = el("button","btn ghost","Cancel");
+    no.onclick=()=>m.remove();
+    box.appendChild(ok); box.appendChild(no);
+    m.appendChild(box);
+    m.onclick=e=>{ if(e.target===m) m.remove(); };
+    document.body.appendChild(m);
+  }
+
+  // ---------- home ----------
+  function home(){
+    const body = screen("Party Box", {back:false});
+    const bar = appEl.querySelector(".topbar");
+    const pBtn = el("button","iconbtn",ICONS.users);
+    pBtn.title="Players";
+    pBtn.onclick=()=>playersScreen(home);
+    bar.appendChild(pBtn);
+
+    body.appendChild(el("p","hint",players.length
+      ? `Playing: ${players.map(esc).join(", ")}`
+      : "Tap the players icon to add everyone — some games need names."));
+
+    // 18+ toggle
+    const trow = el("div","togglerow");
+    trow.innerHTML = `<span style="color:var(--accent)">${ICONS.flame}</span>
+      <div class="tlabel"><b>Spicy mode (18+)</b><span>Unlocks bolder truths, dares &amp; decks</span></div>`;
+    const sw = el("div","switch"+(adult?" on":""));
+    sw.onclick=()=>{
+      if(adult){ adult=false; store.set("adult",false); sw.classList.remove("on"); home(); }
+      else confirmModal("Adults only","Spicy mode adds flirty and bolder content meant for players 18 and over. Everyone playing is an adult?","We're all 18+",()=>{
+        adult=true; store.set("adult",true); home();
+      });
+    };
+    trow.appendChild(sw);
+    body.appendChild(trow);
+
+    const grid = el("div","gamegrid");
+    games.forEach(g=>{
+      const c = el("div","gamecard");
+      c.style.setProperty("--gc", g.color||"#7c5cff");
+      c.innerHTML = `<div class="gicon" style="color:${g.color}">${g.icon}</div>
+        ${adult&&g.spicy?'<span class="spicebadge">🌶️</span>':""}
+        <div class="gname">${esc(g.name)}</div><div class="gtag">${esc(g.tagline)}</div>`;
+      c.onclick=()=>launch(g);
+      grid.appendChild(c);
+    });
+    body.appendChild(grid);
+  }
+
+  return {
+    register(game){ games.push(game); },
+    icons: ICONS,
+    init: home
+  };
+})();
+
+/* ===================== GAME MODULES ===================== */
+/* ---------- HEADS UP / CHARADES ---------- */
+PG.register({
+  id:"headsup", name:"Heads Up", icon:PG.icons.headsup, color:"#ff5c8a", spicy:true,
+  tagline:"Guess the word — flick the phone to score",
+  needsPlayers:false,
+  start(api){
+    const CATS = {
+      "Animals 🐾":["Penguin","Kangaroo","Octopus","Sloth","Flamingo","T-Rex","Hamster","Giraffe","Crocodile","Chicken","Dolphin","Gorilla","Skunk","Owl","Peacock","Llama","Hedgehog","Shark","Jellyfish","Bat","Elephant","Squirrel","Lobster","Meerkat","Panda","Rooster","Snail","Seagull","Wolf","Goat"],
+      "Films & TV 🎬":["Titanic","Jurassic Park","Frozen","The Lion King","Star Wars","Harry Potter","Spider-Man","Shrek","Finding Nemo","The Matrix","Doctor Who","EastEnders","Peaky Blinders","Gavin & Stacey","The Great British Bake Off","Pirates of the Caribbean","Toy Story","Avatar","Batman","Home Alone","Ghostbusters","Rocky","Mr. Bean","James Bond","The Simpsons","Wallace & Gromit","Indiana Jones","Paddington","Barbie","Top Gun"],
+      "Actions 🏃":["Brushing teeth","Milking a cow","Ironing a shirt","Riding a rollercoaster","Walking a dog","Changing a diaper","Parallel parking","Making pizza dough","Shoveling snow","Taking a selfie","Karaoke singing","Getting a tattoo","Juggling","Tightrope walking","Blowing out candles","Building IKEA furniture","Waiting in line","Slipping on ice","Catching a fish","Doing yoga","Playing air guitar","Sleepwalking","Proposing marriage","Losing your phone","Winning the lottery","Getting a haircut","Being stuck in an elevator","Robot dancing","Texting while walking","Opening a stuck jar"],
+      "Famous-ish 🌟":["Superhero","Pirate","Zombie","Ninja","Vampire","Rockstar","Chef","Astronaut","Cowboy","Mad scientist","Mime","Ballerina","Weather reporter","Game show host","Bodybuilder","Fortune teller","Cheerleader","Lifeguard","Magician","Opera singer","Race car driver","Sumo wrestler","Secret agent","Fitness influencer","News anchor","DJ","Clown","Knight","Caveman","Robot"]
+    };
+    if(api.adult()) CATS["After Dark 🌶️"] = ["Twerking","Sending a risky text","Walk of shame","First kiss","Terrible Tinder date","Skinny dipping","Getting caught checking someone out","Flirting with the bartender","Slow dance","Wingman duties","Awkward morning after","Speed dating","Love at first sight","Jealous ex","Honeymoon","Seductive eyebrow raise","Drunk texting your ex","Kissing in the rain","Proposing after two dates","Couple's massage","Bad pickup line","Playing hard to get","Meeting the parents","Caught flirting at work","Salsa dancing... badly"];
+    const LENGTHS = [60, 90, 120];
+    let tilt = api.store.get("headsup_tilt", false);
+
+    function setup(){
+      const body = api.screen("Heads Up");
+      body.appendChild(api.el("p","hint","Hold the phone to your forehead, screen facing your friends. They act out or describe the word. Flick the phone down when you get it, up to pass — or use the buttons."));
+      body.appendChild(api.el("div","tinylabel","Category"));
+      const catWrap = api.el("div","center");
+      let cat = Object.keys(CATS)[0];
+      Object.keys(CATS).forEach(c=>{
+        const chip = api.el("span","chip"+(c===cat?" sel":""),api.esc(c));
+        chip.onclick=()=>{cat=c;catWrap.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));chip.classList.add("sel");};
+        catWrap.appendChild(chip);
+      });
+      body.appendChild(catWrap);
+      body.appendChild(api.el("div","tinylabel","Round length"));
+      const lenWrap = api.el("div","center");
+      let len = 60;
+      LENGTHS.forEach(L=>{
+        const chip = api.el("span","chip"+(L===len?" sel":""),L+"s");
+        chip.onclick=()=>{len=L;lenWrap.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));chip.classList.add("sel");};
+        lenWrap.appendChild(chip);
+      });
+      body.appendChild(lenWrap);
+
+      // tilt controls toggle (asks motion permission on iOS)
+      const trow = api.el("div","togglerow");
+      trow.style.marginTop = "14px";
+      trow.innerHTML = `<span style="font-size:1.3rem">📲</span><div class="tlabel"><b>Tilt controls</b><span>Flick down = got it · flick up = pass</span></div>`;
+      const sw = api.el("div","switch"+(tilt?" on":""));
+      sw.onclick = async () => {
+        if(tilt){ tilt=false; api.store.set("headsup_tilt",false); sw.classList.remove("on"); return; }
+        try{
+          if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
+            const r = await DeviceOrientationEvent.requestPermission();
+            if(r!=="granted") throw new Error("denied");
+          }
+          tilt=true; api.store.set("headsup_tilt",true); sw.classList.add("on");
+        }catch(e){ alert("Motion access was blocked — the buttons still work! (Tilt needs a phone + permission.)"); }
+      };
+      trow.appendChild(sw);
+      body.appendChild(trow);
+
+      const go = api.el("button","btn","Start round");
+      go.onclick=()=>countdown(cat,len);
+      body.appendChild(go);
+    }
+
+    function countdown(cat,len){
+      const body = api.screen("Get ready…",{onBack:setup});
+      const n = api.el("div","bigword pulse","3");
+      body.appendChild(n);
+      let c=3;
+      api.every(1000,()=>{
+        c--;
+        if(c>0){ n.textContent=c; api.beep(660); }
+        else round(cat,len);
+      });
+      api.beep(660);
+    }
+
+    function round(cat,len){
+      const d = api.deck(CATS[cat]);
+      const got=[], skipped=[];
+      let left=len, word=d.draw();
+      const body = api.screen(cat,{onBack:setup});
+      const clock = api.el("div","clock",left);
+      const bar = api.el("div","timerbar","<div style='width:100%'></div>");
+      const w = api.el("div","bigword",api.esc(word));
+      body.appendChild(clock); body.appendChild(bar); body.appendChild(w);
+      const row = api.el("div","btnrow");
+      const skip = api.el("button","btn red","⏭️ Pass");
+      const yes = api.el("button","btn green","✅ Got it!");
+      row.appendChild(skip); row.appendChild(yes);
+      body.appendChild(row);
+      function next(list){
+        list.push(word);
+        word=d.draw();
+        w.textContent=word;
+      }
+      yes.onclick=()=>{api.beep(1100,.1);next(got);};
+      skip.onclick=()=>{api.beep(300,.1);next(skipped);};
+
+      // tilt / flick controls
+      if(tilt && typeof DeviceOrientationEvent!=="undefined"){
+        let armed = false, armTimer = 0;
+        const tiltFlash = ok => {
+          const f = api.el("div","tiltflash "+(ok?"ok":"skip"), ok?"✅":"⏭️");
+          document.body.appendChild(f);
+          api.buzz(ok?40:80);
+          api.after(400,()=>f.remove());
+        };
+        const handler = ev => {
+          const b = ev.beta;
+          if(b===null || b===undefined) return;
+          if(armed){
+            if(b>140){ armed=false; tiltFlash(true); yes.onclick(); }       // flick down = got it
+            else if(b<40){ armed=false; tiltFlash(false); skip.onclick(); } // flick up = pass
+          } else if(b>70 && b<110){
+            // require the phone back near vertical for ~300ms before re-arming
+            if(!armTimer) armTimer = Date.now();
+            else if(Date.now()-armTimer>300){ armed=true; armTimer=0; }
+          } else armTimer = 0;
+        };
+        window.addEventListener("deviceorientation", handler);
+        api.onCleanup(()=>window.removeEventListener("deviceorientation", handler));
+        body.appendChild(api.el("p","hint","📲 Tilt is ON — hold to your forehead. Flick down ✅ · flick up ⏭️"));
+      }
+
+      api.every(1000,()=>{
+        left--;
+        clock.textContent=left;
+        bar.firstChild.style.width=(left/len*100)+"%";
+        if(left<=5&&left>0)api.beep(500,.08);
+        if(left<=0)results(cat,len,got,skipped);
+      });
+    }
+
+    function results(cat,len,got,skipped){
+      api.beep(220,.4);
+      const body = api.screen("Time's up!",{onBack:setup});
+      body.appendChild(api.el("div","megaemoji",got.length>=8?"🔥":got.length>=4?"🎉":"😅"));
+      body.appendChild(api.el("h2","center",got.length+" correct"));
+      const panel = api.el("div","panel");
+      panel.innerHTML = `<div class="tinylabel">Got</div><p style="line-height:1.6">${got.map(api.esc).join(", ")||"—"}</p>
+        <div class="tinylabel" style="margin-top:10px">Passed</div><p style="line-height:1.6;color:var(--muted)">${skipped.map(api.esc).join(", ")||"—"}</p>`;
+      body.appendChild(panel);
+      const again = api.el("button","btn","Next round");
+      again.onclick=()=>countdown(cat,len);
+      body.appendChild(again);
+      const back = api.el("button","btn secondary","Change settings");
+      back.onclick=setup;
+      body.appendChild(back);
+    }
+
+    setup();
+  }
+});
+
+/* ---------- TRIVIA (UK pub-quiz edition) ---------- */
+PG.register({
+  id:"trivia", name:"Trivia", icon:PG.icons.trivia, color:"#7c5cff",
+  tagline:"UK pub-quiz questions across nine categories",
+  needsPlayers:true, minPlayers:2,
+  start(api){
+    const QCATS = {
+    "Easy Mix ⭐":[
+      ["What is the largest planet in our solar system?",["Jupiter","Saturn","Neptune","Earth"],0],
+      ["Which country invented pizza?",["Italy","Greece","USA","France"],0],
+      ["How many hearts does an octopus have?",["Three","One","Two","Eight"],0],
+      ["What is the fastest land animal?",["Cheetah","Lion","Horse","Ostrich"],0],
+      ["Which planet is known as the Red Planet?",["Mars","Venus","Mercury","Jupiter"],0],
+      ["What fruit do raisins come from?",["Grapes","Plums","Dates","Figs"],0],
+      ["How many bones does an adult human have?",["206","186","226","250"],0],
+      ["Which ocean is the largest?",["Pacific","Atlantic","Indian","Arctic"],0],
+      ["What is the capital of Australia?",["Canberra","Sydney","Melbourne","Perth"],0],
+      ["Which artist painted the Mona Lisa?",["Leonardo da Vinci","Michelangelo","Picasso","Van Gogh"],0],
+      ["What is the hardest natural substance?",["Diamond","Gold","Iron","Quartz"],0],
+      ["How many strings does a standard guitar have?",["Six","Four","Five","Seven"],0],
+      ["Which animal is the tallest in the world?",["Giraffe","Elephant","Ostrich","Camel"],0],
+      ["What gas do plants absorb from the air?",["Carbon dioxide","Oxygen","Nitrogen","Hydrogen"],0],
+      ["In which sport would you perform a slam dunk?",["Basketball","Volleyball","Tennis","Football"],0],
+      ["What is the smallest country in the world?",["Vatican City","Monaco","Malta","San Marino"],0],
+      ["How many colours are in a rainbow?",["Seven","Six","Five","Eight"],0],
+      ["Which superhero is known as the Dark Knight?",["Batman","Superman","Spider-Man","Iron Man"],0],
+      ["What is the main ingredient in guacamole?",["Avocado","Tomato","Lime","Onion"],0],
+      ["Which country has the most people?",["India","China","USA","Indonesia"],0],
+      ["What do bees collect from flowers?",["Nectar","Honey","Pollen dust","Sugar"],0],
+      ["Which instrument has 88 keys?",["Piano","Organ","Accordion","Harpsichord"],0],
+      ["What is the largest mammal on Earth?",["Blue whale","African elephant","Giraffe","Orca"],0],
+      ["Which planet is closest to the sun?",["Mercury","Venus","Mars","Earth"],0],
+      ["How many sides does a hexagon have?",["Six","Five","Seven","Eight"],0],
+      ["What is the currency of Japan?",["Yen","Won","Yuan","Ringgit"],0],
+      ["Which language has the most native speakers?",["Mandarin Chinese","English","Spanish","Hindi"],0],
+      ["What does 'www' stand for?",["World Wide Web","World Web Wide","Wide World Web","Web World Wide"],0],
+      ["Which fictional city does Batman protect?",["Gotham","Metropolis","Star City","Central City"],0],
+      ["How long is a marathon (roughly)?",["42 km","26 km","50 km","35 km"],0],
+      ["What type of animal is a Komodo dragon?",["Lizard","Snake","Crocodile","Dinosaur"],0],
+      ["Which drink is made from fermented grapes?",["Wine","Beer","Whisky","Cider"],0],
+      ["What is the tallest mountain on Earth?",["Mount Everest","K2","Kilimanjaro","Denali"],0],
+      ["Which bird is a universal symbol of peace?",["Dove","Eagle","Swan","Owl"],0],
+      ["How many players are in a football team on the pitch?",["Eleven","Nine","Ten","Twelve"],0],
+      ["What is a group of lions called?",["A pride","A pack","A herd","A gang"],0]
+    ],
+    "Football & Sport ⚽":[
+      ["Which club has won the most Premier League titles?",["Manchester United","Liverpool","Chelsea","Arsenal"],0],
+      ["Where is the FA Cup final played?",["Wembley Stadium","Old Trafford","Twickenham","Villa Park"],0],
+      ["Which country won the 1966 World Cup?",["England","Brazil","West Germany","Italy"],0],
+      ["What colour card sends a footballer off?",["Red","Yellow","Blue","Black"],0],
+      ["Which club plays at Anfield?",["Liverpool","Everton","Manchester City","Leeds United"],0],
+      ["How long is a standard football match?",["90 minutes","80 minutes","100 minutes","60 minutes"],0],
+      ["In which sport do you score a 'try'?",["Rugby","Cricket","Hockey","Netball"],0],
+      ["How many points is a try worth in rugby union?",["Five","Three","Four","Six"],0],
+      ["Which sport is played at Wimbledon?",["Tennis","Cricket","Golf","Croquet"],0],
+      ["What is the maximum break in snooker?",["147","155","100","180"],0],
+      ["What's the highest score with a single dart?",["60 (treble 20)","50 (bullseye)","20","75"],0],
+      ["Which club is nicknamed 'The Gunners'?",["Arsenal","Tottenham","West Ham","Newcastle"],0],
+      ["The Old Firm derby is played in which city?",["Glasgow","Edinburgh","Manchester","Liverpool"],0],
+      ["Lord's is the home of which sport?",["Cricket","Rugby","Tennis","Rowing"],0],
+      ["In cricket, a ball hit along the ground to the boundary scores how many?",["Four","Six","Two","One"],0],
+      ["The Grand National is run at which course?",["Aintree","Ascot","Epsom","Cheltenham"],0],
+      ["A 'scrum' features in which sport?",["Rugby","Football","Basketball","Rounders"],0],
+      ["Tennis star Andy Murray is from which UK nation?",["Scotland","England","Wales","Northern Ireland"],0],
+      ["Which club plays at Old Trafford?",["Manchester United","Manchester City","Bolton","Salford City"],0],
+      ["How often are the summer Olympics held?",["Every 4 years","Every 2 years","Every 5 years","Every 3 years"],0],
+      ["Which boxer called himself 'The Greatest'?",["Muhammad Ali","Mike Tyson","Tyson Fury","Rocky Balboa"],0],
+      ["In football, what does VAR stand for?",["Video Assistant Referee","Virtual Action Replay","Verified Assistant Ruling","Video Analysis Review"],0],
+      ["The Tour de France is a race in which sport?",["Cycling","Running","Motor racing","Sailing"],0],
+      ["What colour is the centre of an archery target?",["Gold","Red","Blue","White"],0],
+      ["Which sport uses a shuttlecock?",["Badminton","Squash","Table tennis","Lacrosse"],0],
+      ["England contest 'The Ashes' with which country?",["Australia","India","South Africa","New Zealand"],0],
+      ["'Spurs' is the nickname of which club?",["Tottenham Hotspur","Sheffield Wednesday","Aston Villa","Rangers"],0],
+      ["How many holes are in a full round of golf?",["18","9","21","16"],0],
+      ["Who is England's all-time top goalscorer?",["Harry Kane","Wayne Rooney","Gary Lineker","Bobby Charlton"],0],
+      ["Which stadium is known as the home of English rugby?",["Twickenham","Wembley","Anfield","The Oval"],0]
+    ],
+    "Music 🎵":[
+      ["Which band sang 'Wonderwall'?",["Oasis","Blur","Pulp","The Verve"],0],
+      ["The Beatles came from which city?",["Liverpool","Manchester","London","Birmingham"],0],
+      ["Who sang 'Rolling in the Deep'?",["Adele","Amy Winehouse","Duffy","Jessie J"],0],
+      ["Mick Jagger fronts which band?",["The Rolling Stones","The Who","The Kinks","Queen"],0],
+      ["Which singer released 'New Rules'?",["Dua Lipa","Rita Ora","Ariana Grande","Jess Glynne"],0],
+      ["Which Spice Girl was 'Posh Spice'?",["Victoria Beckham","Mel B","Emma Bunton","Geri Halliwell"],0],
+      ["Who is the lead singer of Coldplay?",["Chris Martin","Matt Bellamy","Alex Turner","Tom Chaplin"],0],
+      ["Which singer's real name is Stefani Germanotta?",["Lady Gaga","Madonna","Pink","Katy Perry"],0],
+      ["'Bohemian Rhapsody' is by which band?",["Queen","The Beatles","Elton John","ABBA"],0],
+      ["Ed Sheeran's albums are named after what?",["Maths symbols","Colours","Animals","Cities"],0],
+      ["Which brothers fronted Oasis?",["Liam and Noel","Barry and Paul","Matt and Luke","Ant and Dec"],0],
+      ["Elton John is famous for playing which instrument?",["Piano","Guitar","Drums","Saxophone"],0],
+      ["Which band sang 'Mr. Brightside'?",["The Killers","Kings of Leon","Arctic Monkeys","Kaiser Chiefs"],0],
+      ["Which girl group sang 'Wannabe'?",["Spice Girls","Little Mix","Girls Aloud","Sugababes"],0],
+      ["Glastonbury Festival takes place in which county?",["Somerset","Devon","Wiltshire","Dorset"],0],
+      ["Who wrote and sang 'Shape of You'?",["Ed Sheeran","Sam Smith","Shawn Mendes","James Arthur"],0],
+      ["'Watermelon Sugar' is a hit by which former One Direction member?",["Harry Styles","Zayn Malik","Niall Horan","Louis Tomlinson"],0],
+      ["What was David Bowie's famous alter ego?",["Ziggy Stardust","Ziggy Moondust","Danny Starman","Captain Tom"],0],
+      ["Which band recorded 'Hey Jude'?",["The Beatles","The Rolling Stones","The Beach Boys","Oasis"],0],
+      ["Complete the Amy Winehouse album: 'Back to ___'",["Black","Blue","Bed","You"],0],
+      ["Dave Grohl is the frontman of which band?",["Foo Fighters","Nirvana","Green Day","Blink-182"],0],
+      ["Stormzy is best known for which genre?",["Grime","Drill","House","Indie rock"],0],
+      ["'Angels' is a classic hit by which Robbie?",["Robbie Williams","Robbie Savage","Robbie Fowler","Robbie Coltrane"],0],
+      ["Which composer wrote 'The Four Seasons'?",["Vivaldi","Mozart","Beethoven","Bach"],0],
+      ["Eurovision 2023 was hosted in which UK city?",["Liverpool","London","Glasgow","Manchester"],0]
+    ],
+    "TV & Film 🎬":[
+      ["What is Doctor Who's time machine called?",["The TARDIS","The DeLorean","The Millennium Falcon","The Heart of Gold"],0],
+      ["EastEnders is set in which fictional borough?",["Walford","Weatherfield","Holby","Erinsborough"],0],
+      ["Which is the UK's longest-running TV soap?",["Coronation Street","EastEnders","Emmerdale","Hollyoaks"],0],
+      ["Paul Hollywood judges which show?",["The Great British Bake Off","MasterChef","Come Dine With Me","Ready Steady Cook"],0],
+      ["Which family runs things in Peaky Blinders?",["The Shelbys","The Mitchells","The Dingles","The Krays"],0],
+      ["What's the name of the pub in EastEnders?",["The Queen Vic","The Rovers Return","The Woolpack","The Nag's Head"],0],
+      ["Who played James Bond in 'Casino Royale' (2006)?",["Daniel Craig","Pierce Brosnan","Sean Connery","Roger Moore"],0],
+      ["Sherlock Holmes lives at which address?",["221B Baker Street","10 Downing Street","42 Wallaby Way","4 Privet Drive"],0],
+      ["Which wizard school does Harry Potter attend?",["Hogwarts","Durmstrang","Beauxbatons","Ilvermorny"],0],
+      ["What is the name of Wallace's dog?",["Gromit","Shaun","Preston","Rex"],0],
+      ["Del Boy and Rodney star in which sitcom?",["Only Fools and Horses","Fawlty Towers","Blackadder","Porridge"],0],
+      ["David Attenborough is famous for which programmes?",["Nature documentaries","Cookery shows","Quiz shows","Soap operas"],0],
+      ["In Gavin & Stacey, Stacey is from which Welsh town?",["Barry","Cardiff","Swansea","Newport"],0],
+      ["Which film features a boxer shouting 'Adrian!'?",["Rocky","Raging Bull","Creed","The Fighter"],0],
+      ["'You shall not pass!' is from which film series?",["The Lord of the Rings","Harry Potter","Narnia","Game of Thrones"],0],
+      ["Which Christmas film features Kevin left home alone?",["Home Alone","Elf","The Grinch","Nativity!"],0],
+      ["Mr. Bean is played by which actor?",["Rowan Atkinson","Hugh Laurie","Stephen Fry","Lee Evans"],0],
+      ["Which quiz show features 'The Chasers'?",["The Chase","Pointless","The Weakest Link","Tipping Point"],0],
+      ["What's the name of the pub in Coronation Street?",["The Rovers Return","The Queen Vic","The Woolpack","The Bull"],0],
+      ["Which reality show is set in a villa with coupling up?",["Love Island","Big Brother","The Circle","Gogglebox"],0],
+      ["Dominic Toretto stars in which film franchise?",["Fast & Furious","Mission: Impossible","John Wick","Transformers"],0],
+      ["Bridget Jones famously keeps a what?",["Diary","Blog","Scrapbook","Podcast"],0],
+      ["Which animated film features Woody and Buzz?",["Toy Story","Shrek","Monsters, Inc.","Up"],0],
+      ["'Winter is coming' is from which series?",["Game of Thrones","Vikings","The Witcher","The Last Kingdom"],0],
+      ["Who directed 'Oppenheimer'?",["Christopher Nolan","Ridley Scott","Steven Spielberg","Denis Villeneuve"],0],
+      ["Which fictional bear arrives in London from Peru?",["Paddington","Winnie the Pooh","Baloo","Rupert"],0],
+      ["James Bond works for which agency?",["MI6","MI5","CIA","GCHQ"],0],
+      ["Baldrick appears in which comedy series?",["Blackadder","Dad's Army","'Allo 'Allo!","Red Dwarf"],0],
+      ["Who plays Shaun in 'Shaun of the Dead'?",["Simon Pegg","Nick Frost","Martin Freeman","Ricky Gervais"],0],
+      ["In Friends, what is the coffee shop called?",["Central Perk","The Coffee Bean","Monk's Café","Luke's Diner"],0]
+    ],
+    "Geography 🗺️":[
+      ["What is the capital of Scotland?",["Edinburgh","Glasgow","Aberdeen","Dundee"],0],
+      ["Which river flows through London?",["The Thames","The Severn","The Mersey","The Tyne"],0],
+      ["What is the highest mountain in the UK?",["Ben Nevis","Snowdon","Scafell Pike","Helvellyn"],0],
+      ["Cardiff is the capital of which UK nation?",["Wales","Scotland","Northern Ireland","Cornwall"],0],
+      ["The Giant's Causeway is in which part of the UK?",["Northern Ireland","Scotland","Wales","Isle of Man"],0],
+      ["Which stretch of water separates England and France?",["The English Channel","The North Sea","The Irish Sea","The Bay of Biscay"],0],
+      ["What is the capital of Ireland?",["Dublin","Belfast","Cork","Galway"],0],
+      ["The Angel of the North stands in which town?",["Gateshead","Leeds","Sunderland","York"],0],
+      ["Loch Ness is in which country?",["Scotland","England","Wales","Ireland"],0],
+      ["Which is the largest UK city after London?",["Birmingham","Manchester","Glasgow","Leeds"],0],
+      ["The Eden Project is in which county?",["Cornwall","Devon","Somerset","Kent"],0],
+      ["Amsterdam is the capital of which country?",["The Netherlands","Belgium","Denmark","Germany"],0],
+      ["The Saltire is the flag of which nation?",["Scotland","Wales","England","Ireland"],0],
+      ["Stonehenge is in which county?",["Wiltshire","Somerset","Hampshire","Oxfordshire"],0],
+      ["Which UK city is known as the 'Steel City'?",["Sheffield","Newcastle","Stoke","Bradford"],0],
+      ["The Lake District is in which country?",["England","Scotland","Wales","Northern Ireland"],0],
+      ["What currency is used in Spain?",["Euro","Peseta","Pound","Franc"],0],
+      ["Which is the longest river in the UK?",["The Severn","The Thames","The Trent","The Great Ouse"],0],
+      ["Snowdon (Yr Wyddfa) is in which country?",["Wales","Scotland","England","Ireland"],0],
+      ["The Royal Liver Building is in which city?",["Liverpool","London","Bristol","Hull"],0],
+      ["What is the capital of Canada?",["Ottawa","Toronto","Vancouver","Montreal"],0],
+      ["The Statue of Liberty is in which city?",["New York","Washington DC","Boston","Los Angeles"],0],
+      ["John o' Groats is in which country?",["Scotland","England","Wales","Northern Ireland"],0],
+      ["Which European city is famous for canals and gondolas?",["Venice","Amsterdam","Bruges","Copenhagen"],0],
+      ["The famous White Cliffs are at which town?",["Dover","Brighton","Hastings","Folkestone"],0],
+      ["Which country is famous for tapas?",["Spain","Italy","Portugal","Greece"],0],
+      ["Hadrian's Wall runs near England's border with which nation?",["Scotland","Wales","France","Ireland"],0],
+      ["Ibiza and Majorca belong to which island group?",["The Balearics","The Canaries","The Azores","The Cyclades"],0],
+      ["What is the capital of Northern Ireland?",["Belfast","Derry","Dublin","Armagh"],0],
+      ["The Shard is in which city?",["London","Manchester","Birmingham","Dubai"],0]
+    ],
+    "Science & Nature 🔬":[
+      ["What is H2O better known as?",["Water","Salt","Oxygen","Hydrogen peroxide"],0],
+      ["How many legs does a spider have?",["Eight","Six","Ten","Twelve"],0],
+      ["Which planet is famous for its rings?",["Saturn","Mars","Neptune","Mercury"],0],
+      ["What gas do humans need to breathe?",["Oxygen","Carbon dioxide","Nitrogen","Helium"],0],
+      ["What is the largest organ of the human body?",["Skin","Liver","Brain","Lungs"],0],
+      ["Which bird is famous for mimicking human speech?",["Parrot","Owl","Crow","Pigeon"],0],
+      ["What force keeps us on the ground?",["Gravity","Magnetism","Friction","Momentum"],0],
+      ["How many teeth does an adult human typically have?",["32","28","36","30"],0],
+      ["What do caterpillars turn into?",["Butterflies","Beetles","Dragonflies","Bees"],0],
+      ["Which blood cells fight infection?",["White blood cells","Red blood cells","Platelets","Plasma cells"],0],
+      ["What is the chemical symbol for gold?",["Au","Ag","Go","Gd"],0],
+      ["What is the UK's largest wild land mammal?",["Red deer","Badger","Wild boar","Fox"],0],
+      ["How long does Earth take to orbit the Sun?",["365 days","24 hours","30 days","180 days"],0],
+      ["Which British scientist proposed evolution by natural selection?",["Charles Darwin","Isaac Newton","Alexander Fleming","Stephen Hawking"],0],
+      ["Which travels faster: light or sound?",["Light","Sound","They're equal","Depends on the weather"],0],
+      ["Which organ pumps blood around the body?",["The heart","The liver","The lungs","The kidneys"],0],
+      ["What does frogspawn hatch into?",["Tadpoles","Larvae","Minnows","Newts"],0],
+      ["Which UK garden bird has a red breast?",["Robin","Sparrow","Blue tit","Wren"],0],
+      ["The Richter scale measures what?",["Earthquakes","Hurricanes","Floods","Volcanoes"],0],
+      ["The smallest bone in your body is in which part?",["The ear","The toe","The finger","The nose"],0],
+      ["Which gas makes up most of Earth's atmosphere?",["Nitrogen","Oxygen","Carbon dioxide","Argon"],0],
+      ["What is the boiling point of water in Celsius?",["100°C","90°C","110°C","120°C"],0],
+      ["Which planet is nicknamed the Morning Star?",["Venus","Mars","Mercury","Jupiter"],0],
+      ["A barn owl is what type of bird?",["Bird of prey","Songbird","Seabird","Flightless bird"],0],
+      ["Isaac Newton is famous for his laws of what?",["Motion","Evolution","Electricity","Chemistry"],0],
+      ["Hedgehogs hibernate through which season?",["Winter","Summer","Spring","They don't"],0],
+      ["What do plants release during photosynthesis?",["Oxygen","Carbon dioxide","Nitrogen","Methane"],0],
+      ["Which metal is liquid at room temperature?",["Mercury","Lead","Tin","Aluminium"],0],
+      ["What is the fastest bird in a dive?",["Peregrine falcon","Golden eagle","Swift","Red kite"],0],
+      ["Acorns grow on which tree?",["Oak","Ash","Beech","Sycamore"],0]
+    ],
+    "Food & Drink 🍽️":[
+      ["Which fish is traditional in fish and chips?",["Cod","Salmon","Tuna","Mackerel"],0],
+      ["What is a 'full English'?",["A cooked breakfast","A cup of tea","A roast dinner","A dessert"],0],
+      ["Which drink are Brits stereotypically obsessed with?",["Tea","Coffee","Hot chocolate","Squash"],0],
+      ["What's traditionally inside a Cornish pasty?",["Beef and vegetables","Chicken curry","Cheese only","Pork and apple"],0],
+      ["What is the most famous brand of brown sauce?",["HP Sauce","BBQ Sauce","Worcester Sauce","Marmite"],0],
+      ["Yorkshire pudding is traditionally served with what?",["A roast dinner","Fish and chips","A fry-up","Afternoon tea"],0],
+      ["Haggis is traditionally served with what?",["Neeps and tatties","Chips and beans","Rice and peas","Bangers and mash"],0],
+      ["Which spread is famously 'love it or hate it'?",["Marmite","Nutella","Branston Pickle","Lemon curd"],0],
+      ["A sausage roll is made with which pastry?",["Puff","Shortcrust","Filo","Choux"],0],
+      ["A '99' ice cream comes with what in it?",["A Chocolate Flake","A cherry","Two scoops","A sparkler"],0],
+      ["The balti curry is associated with which city?",["Birmingham","Bradford","Leicester","Glasgow"],0],
+      ["Cheddar cheese originally comes from which county?",["Somerset","Devon","Cheshire","Yorkshire"],0],
+      ["Mushy peas are a classic side with what?",["Fish and chips","Curry","Spaghetti","Salad"],0],
+      ["What fills a classic Victoria sponge?",["Jam and cream","Custard","Lemon curd","Chocolate spread"],0],
+      ["Scones with jam and clotted cream make a ___ tea",["Cream","High","Royal","Garden"],0],
+      ["Which country actually invented the croissant?",["Austria","France","Italy","Belgium"],0],
+      ["What is 'toad in the hole'?",["Sausages in Yorkshire pudding batter","A meat pie","Amphibian stew","Cheese on toast"],0],
+      ["Which spirit is made and aged in Scotland?",["Whisky","Gin","Rum","Brandy"],0],
+      ["What is a chip butty?",["A chip sandwich","A fish wrap","A bag of crisps","A sausage roll"],0],
+      ["Pimm's is traditionally topped up with what?",["Lemonade","Cola","Orange juice","Tonic"],0],
+      ["What do Brits traditionally eat on Shrove Tuesday?",["Pancakes","Turkey","Hot cross buns","Mince pies"],0],
+      ["Mint sauce is classically served with which meat?",["Lamb","Beef","Chicken","Pork"],0],
+      ["Irn-Bru comes from which country?",["Scotland","Ireland","Wales","England"],0],
+      ["A Scotch egg is wrapped in what?",["Sausage meat","Bacon","Breaded ham","Pastry"],0],
+      ["Legally, Jaffa Cakes are classed as what?",["Cakes","Biscuits","Sweets","Pastries"],0]
+    ],
+    "History 🏛️":[
+      ["Who was the first female UK Prime Minister?",["Margaret Thatcher","Theresa May","Liz Truss","Emmeline Pankhurst"],0],
+      ["Which battle was fought in 1066?",["The Battle of Hastings","The Battle of Agincourt","The Battle of Bosworth","The Battle of Trafalgar"],0],
+      ["How many wives did Henry VIII have?",["Six","Four","Eight","Five"],0],
+      ["What happened in London in 1666?",["The Great Fire","The Great Plague","The Blitz","A great flood"],0],
+      ["Who was known as 'the Virgin Queen'?",["Elizabeth I","Victoria","Mary I","Anne"],0],
+      ["Which king abdicated in 1936?",["Edward VIII","George VI","George V","Edward VII"],0],
+      ["Who tried to blow up Parliament in 1605?",["Guy Fawkes","Oliver Cromwell","Dick Turpin","Walter Raleigh"],0],
+      ["Admiral Nelson died at which battle?",["Trafalgar","Waterloo","The Nile","Hastings"],0],
+      ["Which monarch reigned for 70 years until 2022?",["Elizabeth II","Victoria","George III","Elizabeth I"],0],
+      ["What was Nelson's flagship called?",["HMS Victory","HMS Beagle","HMS Endeavour","HMS Ark Royal"],0],
+      ["The Romans built which wall across northern England?",["Hadrian's Wall","Offa's Dyke","The Antonine Wall","London Wall"],0],
+      ["Winston Churchill led Britain during which war?",["World War Two","World War One","The Cold War","The Falklands War"],0],
+      ["Cleopatra was queen of which ancient kingdom?",["Egypt","Greece","Rome","Persia"],0],
+      ["The Titanic set sail from which English city?",["Southampton","Liverpool","Portsmouth","Belfast"],0],
+      ["Which ancient wonder still stands in Egypt?",["The Great Pyramid of Giza","The Hanging Gardens","The Colossus","The Lighthouse of Alexandria"],0],
+      ["In which year did World War One begin?",["1914","1918","1912","1916"],0],
+      ["Which playwright came from Stratford-upon-Avon?",["William Shakespeare","Charles Dickens","Geoffrey Chaucer","Christopher Marlowe"],0],
+      ["The Vikings mostly came from which region?",["Scandinavia","Germany","Russia","Iceland"],0],
+      ["The Crown Jewels are kept in which fortress?",["The Tower of London","Buckingham Palace","Windsor Castle","Westminster Abbey"],0],
+      ["Who discovered penicillin?",["Alexander Fleming","Marie Curie","Louis Pasteur","Edward Jenner"],0],
+      ["Which queen gave her name to a 19th-century era?",["Victoria","Elizabeth","Anne","Mary"],0],
+      ["The suffragettes campaigned for what?",["Women's right to vote","Shorter working hours","Free education","An end to rationing"],0],
+      ["The Beeching cuts of the 1960s closed what?",["Railway lines","Coal mines","Hospitals","Libraries"],0],
+      ["Which wall famously fell in 1989?",["The Berlin Wall","The Great Wall of China","Hadrian's Wall","The Wall of Jericho"],0],
+      ["Who is King Charles III's mother?",["Elizabeth II","Princess Margaret","Princess Diana","Queen Victoria"],0]
+    ],
+    "British Life 🇬🇧":[
+      ["What number do you dial for emergencies in the UK?",["999","911","111","101"],0],
+      ["What colour are London's famous buses?",["Red","Blue","Green","Yellow"],0],
+      ["What is the currency of the UK?",["Pound sterling","Euro","Dollar","Crown"],0],
+      ["Which side of the road do Brits drive on?",["The left","The right","Either","The middle"],0],
+      ["Big Ben is actually the name of what?",["The bell","The tower","The clock face","The square"],0],
+      ["What do Londoners call the underground railway?",["The Tube","The Metro","The Subway","The Loop"],0],
+      ["What colour are Royal Mail post boxes?",["Red","Green","Blue","Gold"],0],
+      ["Where does the King officially live in London?",["Buckingham Palace","Windsor Castle","Kensington Palace","The Tower of London"],0],
+      ["How much is a 'quid'?",["A pound","Five pounds","A penny","Fifty pence"],0],
+      ["Bonfire Night is on which date?",["5 November","31 October","1 May","5 December"],0],
+      ["What do Americans call 'trainers'?",["Sneakers","Loafers","Slippers","Cleats"],0],
+      ["In the UK, what is a 'lorry'?",["A truck","A taxi","A bicycle","A tractor"],0],
+      ["What does NHS stand for?",["National Health Service","New Health System","National Hospital Scheme","Nursing and Health Society"],0],
+      ["Which flower is worn for Remembrance Day?",["Poppy","Rose","Daffodil","Lily"],0],
+      ["What do Americans call a British 'biscuit'?",["A cookie","A muffin","A scone","A cracker"],0],
+      ["What does DIY stand for?",["Do It Yourself","Do It Yearly","Direct Home Improvement","Design It Yourself"],0],
+      ["How many pence are in a pound?",["100","12","20","240"],0],
+      ["Panto season happens around which holiday?",["Christmas","Easter","Summer","Halloween"],0],
+      ["Which UK nation has a dragon on its flag?",["Wales","Scotland","England","Cornwall"],0],
+      ["When is 'Auld Lang Syne' traditionally sung?",["New Year's Eve","Christmas Day","Burns Night","Bonfire Night"],0],
+      ["'Wellies' is short for what?",["Wellington boots","Welsh boots","Weatherly boots","Wellingborough boots"],0],
+      ["How long is a fortnight?",["Two weeks","Four nights","Ten days","One month"],0],
+      ["Greggs is most famous for selling what?",["Sausage rolls","Fish and chips","Kebabs","Ice cream"],0],
+      ["Who traditionally delivers milk to the doorstep?",["The milkman","The postman","The paperboy","The greengrocer"],0],
+      ["What is the UK flag commonly called?",["The Union Jack","The St George's Cross","The Royal Standard","The Britannia"],0],
+      ["M&S sells famous sweets called Percy ___?",["Pig","Penguin","Panda","Pony"],0],
+      ["What animal appears on the England football badge?",["Three lions","A dragon","A rose","A unicorn"],0],
+      ["In cockney rhyming slang, 'apples and pears' means what?",["Stairs","Chairs","Flares","Nightmares"],0],
+      ["Which meal do many Brits call 'tea'?",["The evening meal","Lunch","Brunch","Elevenses"],0],
+      ["Which airport has the code LHR?",["Heathrow","Gatwick","Luton","Stansted"],0]
+    ]
+    };
+    const ROUNDS = [2,3,5];
+    const EVERYTHING = "Everything 🎲";
+
+    function setup(){
+      const body = api.screen("Trivia");
+      const totalQ = Object.values(QCATS).reduce((n,a)=>n+a.length,0);
+      body.appendChild(api.el("p","hint",`${totalQ} questions, UK pub-quiz style. Pick a category and how many questions each player gets.`));
+      body.appendChild(api.el("div","tinylabel","Category"));
+      const catWrap = api.el("div","center");
+      let cat = api.store.get("trivia_cat", EVERYTHING);
+      if(cat!==EVERYTHING && !QCATS[cat]) cat = EVERYTHING;
+      [EVERYTHING, ...Object.keys(QCATS)].forEach(c=>{
+        const chip = api.el("span","chip"+(c===cat?" sel":""),api.esc(c));
+        chip.onclick=()=>{cat=c;api.store.set("trivia_cat",c);catWrap.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));chip.classList.add("sel");};
+        catWrap.appendChild(chip);
+      });
+      body.appendChild(catWrap);
+      body.appendChild(api.el("div","tinylabel","Questions per player"));
+      const rWrap = api.el("div","center");
+      let per = 3;
+      ROUNDS.forEach(r=>{
+        const chip = api.el("span","chip"+(r===per?" sel":""),r+" each");
+        chip.onclick=()=>{per=r;rWrap.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));chip.classList.add("sel");};
+        rWrap.appendChild(chip);
+      });
+      body.appendChild(rWrap);
+      const go = api.el("button","btn","Start quiz");
+      go.onclick=()=>play(cat,per);
+      body.appendChild(go);
+    }
+
+    function play(cat,per){
+      const players = api.players();
+      const scores = players.map(n=>({name:n,pts:0}));
+      const pool = cat===EVERYTHING ? Object.values(QCATS).flat() : QCATS[cat];
+      const d = api.deck(pool);
+      const total = players.length*per;
+      let qNum = 0;
+
+      function ask(){
+        if(qNum>=total) return api.endScreen(scores,()=>play(cat,per));
+        const p = players[qNum%players.length];
+        const [q,answers,ci] = d.draw();
+        const shuffled = api.shuffle(answers.map((a,i)=>({a,ok:i===ci})));
+        qNum++;
+        const body = api.screen(`Question ${qNum}/${total}`,{onBack:setup});
+        body.appendChild(api.el("div","tinylabel",api.esc(p)+"'s turn"));
+        body.appendChild(api.el("div","panel",`<p style="font-size:1.15rem;font-weight:700;line-height:1.4">${api.esc(q)}</p>`));
+        const grid = api.el("div","answergrid");
+        let answered=false;
+        shuffled.forEach(opt=>{
+          const b = api.el("button","answer",api.esc(opt.a));
+          b.onclick=()=>{
+            if(answered)return; answered=true;
+            if(opt.ok){ b.classList.add("correct"); api.beep(1100,.15); scores.find(s=>s.name===p).pts++; }
+            else{ b.classList.add("wrong"); api.beep(240,.25);
+              grid.querySelectorAll(".answer").forEach((x,i)=>{ if(shuffled[i].ok)x.classList.add("correct"); });
+            }
+            api.after(1200,ask);
+          };
+          grid.appendChild(b);
+        });
+        body.appendChild(grid);
+      }
+      ask();
+    }
+    setup();
+  }
+});
+
+/* ---------- PROMPT CARDS (Truth or Dare / NHIE / WYR) ---------- */
+PG.register({
+  id:"prompts", name:"Card Night", icon:PG.icons.cards, color:"#3ddc84", spicy:true,
+  tagline:"Truth or Dare, Never Have I Ever & Would You Rather",
+  needsPlayers:true, minPlayers:2,
+  start(api){
+    const TRUTHS = [
+      "What's the most embarrassing thing on your phone right now?",
+      "What's the longest you've gone without showering?",
+      "Who in this room would you trade lives with for a week?",
+      "What's your most-used emoji and why?",
+      "What's the weirdest thing you've ever eaten?",
+      "What's a secret talent nobody here knows about?",
+      "What's the last lie you told?",
+      "What's your guilty pleasure song?",
+      "What's the most childish thing you still do?",
+      "Have you ever pretended to be sick to skip something? Details.",
+      "What's the worst haircut you've ever had?",
+      "What's something you've never told your parents?",
+      "Who was your first crush?",
+      "What's the most trouble you got into at school?",
+      "What's the cringiest thing you've posted online?",
+      "If you had to marry a fictional character, who?",
+      "What's the longest you've stalked someone's social media?",
+      "What's your weirdest habit when you're alone?",
+      "What's the pettiest reason you've disliked someone?",
+      "What's the worst gift you've ever received — and did you pretend to like it?",
+      "What conspiracy theory do you lowkey believe?",
+      "Have you ever blamed something on a pet or sibling?",
+      "What's your most irrational fear?",
+      "What's the dumbest way you've injured yourself?",
+      "If your search history was projected right now, how bad would it be (1-10)?"
+    ];
+    const DARES = [
+      "Talk in an accent until your next turn.",
+      "Let the group post a status/story from your phone (they write it, you approve nothing).",
+      "Do your best impression of someone in this room until someone guesses who.",
+      "Send 'I know what you did' to the 5th person in your chat list.",
+      "Do 10 push-ups right now.",
+      "Let someone redo your hairstyle however they want.",
+      "Speak only in questions until your next turn.",
+      "Show everyone your camera roll's last 5 photos.",
+      "Dance with no music for 30 seconds.",
+      "Call a random contact and sing them happy birthday.",
+      "Eat a spoonful of a condiment chosen by the group.",
+      "Do your best runway walk across the room.",
+      "Let the person to your left draw on your face (washable!).",
+      "Swap an item of clothing with the person opposite you for 3 rounds.",
+      "Text your crush/partner 'we need to talk' and don't reply for 10 minutes.",
+      "Try to lick your elbow for 20 seconds, seriously.",
+      "Do your most dramatic soap-opera death scene.",
+      "Speak in rhymes until your next turn.",
+      "Let the group choose your profile picture for the next 24 hours.",
+      "Say the alphabet backwards. Fail = do 5 squats.",
+      "Do an infomercial pitch for the nearest object.",
+      "Imitate a celebrity until someone guesses who.",
+      "Keep a straight face while the group tries to make you laugh for 30 seconds.",
+      "Balance a spoon on your nose for 10 seconds.",
+      "Give a heartfelt toast to a random object in the room."
+    ];
+    const NHIE = [
+      "Never have I ever fallen asleep in a meeting or class.",
+      "Never have I ever stalked an ex online.",
+      "Never have I ever lied about my age.",
+      "Never have I ever sent a text to the wrong person.",
+      "Never have I ever pretended to know a song's lyrics.",
+      "Never have I ever cried during a Pixar movie.",
+      "Never have I ever ghosted someone.",
+      "Never have I ever eaten food off the floor (5-second rule counts).",
+      "Never have I ever forgotten someone's name mid-conversation.",
+      "Never have I ever faked laughing at a joke I didn't get.",
+      "Never have I ever re-gifted a present.",
+      "Never have I ever gotten lost in my own city.",
+      "Never have I ever screenshot a chat to gossip about it.",
+      "Never have I ever waved back at someone waving at a person behind me.",
+      "Never have I ever binge-watched a whole series in one weekend.",
+      "Never have I ever lied on a dating profile or CV.",
+      "Never have I ever locked myself out of the house.",
+      "Never have I ever talked to myself out loud in public.",
+      "Never have I ever pretended my phone died to avoid someone.",
+      "Never have I ever broken something and blamed someone else.",
+      "Never have I ever slept through an alarm and missed something important.",
+      "Never have I ever practiced a conversation in the mirror.",
+      "Never have I ever laughed so hard a drink came out my nose.",
+      "Never have I ever stayed in pajamas for an entire day.",
+      "Never have I ever googled myself."
+    ];
+    const WYR = [
+      "Would you rather always have to sing rather than speak, or dance everywhere you walk?",
+      "Would you rather fight one horse-sized duck or a hundred duck-sized horses?",
+      "Would you rather know how you die or when you die?",
+      "Would you rather have fingers as long as legs, or legs as short as fingers?",
+      "Would you rather never use social media again or never watch another movie?",
+      "Would you rather be able to talk to animals or speak every language?",
+      "Would you rather always be 10 minutes late or always 20 minutes early?",
+      "Would you rather have unlimited pizza for life or unlimited tacos?",
+      "Would you rather live without music or without TV?",
+      "Would you rather sweat mayonnaise or cry hot sauce?",
+      "Would you rather be famous for something embarrassing or unknown for something great?",
+      "Would you rather have a rewind button or a pause button for your life?",
+      "Would you rather only whisper or only shout forever?",
+      "Would you rather teleport anywhere or read minds?",
+      "Would you rather your phone battery always be at 5% or your car/transport always almost late?",
+      "Would you rather give up cheese or chocolate forever?",
+      "Would you rather be a superhero nobody believes or a villain everyone loves?",
+      "Would you rather have hiccups for a year or sneeze every time you say your name?",
+      "Would you rather wake up as a different person each day or stay 25 forever?",
+      "Would you rather always know when someone lies or always get away with lying?",
+      "Would you rather have hands for feet or feet for hands?",
+      "Would you rather live in a haunted mansion or a tiny studio with 5 roommates?",
+      "Would you rather never eat dessert again or eat only dessert?",
+      "Would you rather be itchy forever or sticky forever?",
+      "Would you rather sound like a chipmunk or look like one?"
+    ];
+
+    // ----- 18+ decks (merged in when Spicy mode is on) -----
+    const S_TRUTHS = [
+      "Who in this room would you kiss if you absolutely had to?",
+      "What's the boldest text you've ever sent?",
+      "What's your worst date story — full details?",
+      "Who was your worst kiss ever and why?",
+      "Have you ever had a crush on a friend's partner?",
+      "What's a red flag you keep ignoring in people you date?",
+      "Describe the last DM you slid into.",
+      "Rate everyone in this room's flirting game out of 10.",
+      "What's your go-to move when you like someone?",
+      "What's the most awkward run-in you've had with an ex?",
+      "What's the cheesiest pickup line you've actually used — did it work?",
+      "Who in your phone would you NEVER want this group to text?",
+      "What's the longest situationship you've been in?",
+      "Have you ever pretended to like something to impress a date? What?",
+      "What's your guilty-pleasure celebrity crush?",
+      "Have you ever sent a text you instantly regretted? What did it say?",
+      "Have you ever been caught checking someone out? By whom?",
+      "What's the wildest place you've been kissed?",
+      "Ever ghosted someone in this friend group's orbit? Spill.",
+      "What's one thing you'd never admit on a first date?"
+    ];
+    const S_DARES = [
+      "Let the group write and send one text to your crush or dating app match.",
+      "Give the person to your right a 10-second shoulder massage.",
+      "Do your most seductive walk across the room.",
+      "Whisper your smoothest pickup line to the person opposite you.",
+      "Slow dance with the person to your left for 20 seconds — no music.",
+      "Read your last 3 texts with your crush/partner out loud.",
+      "Let the group scroll your dating app for one minute.",
+      "Give a flirty compliment to every player, no repeats.",
+      "Say everyone's name in your most seductive voice.",
+      "Text 'thinking about you 😏' to the 3rd person in your recent chats.",
+      "Let the group rewrite your dating app bio for 24 hours.",
+      "Do a dramatic reading of your most recent flirty text thread.",
+      "Demonstrate your best kiss... on the back of your own hand.",
+      "Sit on the lap of the player of the group's choice until your next turn.",
+      "Call someone, say 'I miss you', and hang up immediately.",
+      "Do 15 seconds of your best music-video dance.",
+      "Swap one item of clothing with a player of the group's choice.",
+      "Recreate your most flattering selfie pose and hold it for 10 seconds.",
+      "Give your best 'across the bar' eye contact to the person opposite for 15 seconds.",
+      "Post 'feeling cute tonight 😏' to your story or the group chat."
+    ];
+    const S_NHIE = [
+      "Never have I ever kissed someone whose name I didn't know.",
+      "Never have I ever dated two people at the same time.",
+      "Never have I ever kissed a coworker.",
+      "Never have I ever had a one-night stand.",
+      "Never have I ever had a friends-with-benefits situation.",
+      "Never have I ever gone skinny dipping.",
+      "Never have I ever had a crush on a boss or teacher.",
+      "Never have I ever kissed more than one person in the same night.",
+      "Never have I ever used a terrible pickup line that actually worked.",
+      "Never have I ever snooped through a partner's phone.",
+      "Never have I ever gotten back with an ex I swore I was done with.",
+      "Never have I ever lied about being single.",
+      "Never have I ever had a holiday romance.",
+      "Never have I ever been kicked out of a bar or club.",
+      "Never have I ever woken up somewhere with no idea where I was.",
+      "Never have I ever matched with a friend's ex on a dating app.",
+      "Never have I ever made out with someone in front of this group.",
+      "Never have I ever flirted my way out of trouble.",
+      "Never have I ever sent a text I'd die if my parents read.",
+      "Never have I ever been walked in on."
+    ];
+    const S_WYR = [
+      "Would you rather your search history or your DMs be read aloud right now?",
+      "Would you rather never kiss again or never cuddle again?",
+      "Would you rather have your ex's name tattooed on you or call them every day for a year?",
+      "Would you rather always say exactly what you're thinking on dates, or never speak on dates at all?",
+      "Would you rather everyone know your dating history or your bank balance?",
+      "Would you rather kiss a stranger every Monday or hug your ex every Friday?",
+      "Would you rather only date people your parents pick, or people your ex picks?",
+      "Would you rather your partner read all your group chats or your entire camera roll?",
+      "Would you rather be caught singing in the shower or dancing in your underwear?",
+      "Would you rather go on one terrible date a week forever, or never date again?",
+      "Would you rather have one great love who lives on another continent, or endless mediocre dates nearby?",
+      "Would you rather relive your most embarrassing date monthly, or your worst breakup once a year?"
+    ];
+    const mix = (base, spice) => api.adult() ? base.concat(spice) : base;
+    const customDares = () => api.store.get("custom_dares", []);
+
+    function daresEditor(){
+      const body = api.screen("Your dares",{onBack:menu});
+      body.appendChild(api.el("p","hint","Write your own dares \u2014 they're saved on this phone and shuffled into every Truth or Dare deck."));
+      const list = api.el("div","plist");
+      body.appendChild(list);
+      function render(){
+        const custom = customDares();
+        list.innerHTML="";
+        custom.forEach((dare,i)=>{
+          const row = api.el("div","prow");
+          row.appendChild(api.el("span",null,"\ud83d\udd25"));
+          row.appendChild(api.el("span","pname",api.esc(dare)));
+          const del = api.el("button","del","\u2715");
+          del.onclick=()=>{ custom.splice(i,1); api.store.set("custom_dares",custom); render(); };
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+        if(!custom.length) list.appendChild(api.el("p","hint","No custom dares yet \u2014 add your first below!"));
+      }
+      render();
+      const addrow = api.el("div","addrow");
+      const input = api.el("input");
+      input.placeholder="e.g. Swap seats with the person opposite\u2026"; input.maxLength=140;
+      const addB = api.el("button","iconbtn","\uff0b");
+      function add(){
+        const v=input.value.trim(); if(!v) return;
+        const custom = customDares();
+        custom.push(v); api.store.set("custom_dares",custom);
+        input.value=""; render(); input.focus();
+      }
+      addB.onclick=add; input.onkeydown=e=>{if(e.key==="Enter")add();};
+      addrow.appendChild(input); addrow.appendChild(addB);
+      body.appendChild(addrow);
+      const done = api.el("button","btn","Done \u2014 back to Card Night");
+      done.onclick=menu;
+      body.appendChild(done);
+    }
+
+    function menu(){
+      const body = api.screen("Card Night");
+      body.appendChild(api.el("p","hint","Pick a mode. Cards rotate through all players — do it, answer it, or take the group's punishment 😈"
+        + (api.adult() ? " · 🌶️ Spicy cards are shuffled in." : "")));
+      const modes = [
+        ["😈 Truth or Dare",()=>play("tod")],
+        ["🙅 Never Have I Ever",()=>play("nhie")],
+        ["🤔 Would You Rather",()=>play("wyr")],
+        ["🎲 Mix everything",()=>play("mix")]
+      ];
+      modes.forEach(([label,fn])=>{
+        const b = api.el("button","btn secondary",label);
+        b.style.textAlign="left"; b.style.fontSize="1.1rem"; b.style.padding="18px";
+        b.onclick=fn;
+        body.appendChild(b);
+      });
+      const mine = api.el("button","btn ghost",`\u270d\ufe0f Your dares (${customDares().length}) \u2014 write your own`);
+      mine.onclick=daresEditor;
+      body.appendChild(mine);
+    }
+
+    function play(mode){
+      const players = api.shuffle(api.players());
+      const decks = { truth:api.deck(mix(TRUTHS,S_TRUTHS)), dare:api.deck(mix(DARES,S_DARES).concat(customDares())), nhie:api.deck(mix(NHIE,S_NHIE)), wyr:api.deck(mix(WYR,S_WYR)) };
+      let turn = 0;
+
+      function next(){
+        const p = players[turn%players.length];
+        turn++;
+        if(mode==="tod") return chooseToD(p);
+        let kind = mode;
+        if(mode==="mix") kind = api.pick(["tod","nhie","wyr"]);
+        if(kind==="tod") return chooseToD(p);
+        showCard(p, kind==="nhie" ? "🙅 Never Have I Ever" : "🤔 Would You Rather", decks[kind].draw(), kind==="nhie"
+          ? "Everyone who HAS done it: drink / lose a point / do 5 squats — house rules!"
+          : "Everyone answers — defend your choice!");
+      }
+
+      function chooseToD(p){
+        const body = api.screen("Card Night",{onBack:menu});
+        body.appendChild(api.el("div","tinylabel",api.esc(p)+"'s turn"));
+        body.appendChild(api.el("div","bigword","😈"));
+        const row = api.el("div","btnrow");
+        const t = api.el("button","btn","🗣️ Truth");
+        const d = api.el("button","btn red","🔥 Dare");
+        t.onclick=()=>showCard(p,"🗣️ Truth",decks.truth.draw(),"Answer honestly — the group decides if it counts!");
+        d.onclick=()=>showCard(p,"🔥 Dare",decks.dare.draw(),"Chicken out = group picks a punishment.");
+        row.appendChild(t); row.appendChild(d);
+        body.appendChild(row);
+      }
+
+      function showCard(p,kind,text,sub){
+        const body = api.screen("Card Night",{onBack:menu});
+        body.appendChild(api.el("div","tinylabel",api.esc(p)+" — "+api.esc(kind)));
+        body.appendChild(api.el("div","panel",`<p style="font-size:1.3rem;font-weight:700;line-height:1.45;text-align:center;padding:12px 4px">${api.esc(text)}</p>`));
+        body.appendChild(api.el("p","hint",api.esc(sub)));
+        const done = api.el("button","btn","Next player ➜");
+        done.onclick=next;
+        body.appendChild(done);
+      }
+
+      next();
+    }
+    menu();
+  }
+});
+
+/* ---------- SPY (hidden role) ---------- */
+PG.register({
+  id:"spy", name:"Spy", icon:PG.icons.spy, color:"#ffd23f", spicy:true,
+  tagline:"Everyone knows the location — except the spy. Find them!",
+  needsPlayers:true, minPlayers:3,
+  start(api){
+    const PACKS = {
+      "Classic 🏙️":[
+        "Beach","Casino","Circus","Hospital","Space Station","Pirate Ship","Cinema","School",
+        "Submarine","Supermarket","Aeroplane","Zoo","Wedding","Gym","Bank","Restaurant",
+        "Theme Park","Library","Police Station","Ski Resort","Haunted House","Concert",
+        "Farm","Cruise Ship","Art Museum","Chip Shop","Campsite","Barber Shop"
+      ],
+      "Adventure 🗺️":[
+        "Jungle Expedition","Desert Island","Everest Base Camp","Cave Diving Trip","Safari",
+        "Arctic Research Station","Volcano Observatory","Ghost Town","Medieval Castle",
+        "Deep Sea Lab","Wild West Saloon","Ninja Dojo","Secret Underground Bunker",
+        "Pyramid Excavation","Time Machine Lab","Zombie Apocalypse Shelter","Viking Ship","Ancient Colosseum"
+      ]
+    };
+    if(api.adult()) PACKS["Night Out 🌶️"] = [
+      "Nightclub VIP Room","Dive Bar at 2am","Speed Dating Night","Bachelor(ette) Party",
+      "Rooftop Cocktail Bar","Karaoke Bar After Midnight","Vegas Pool Party","First Tinder Date",
+      "Burlesque Show","Couples Retreat","Hot Tub Party","Wine Tasting Gone Wrong",
+      "After-Party at a Stranger's Place","Casino High-Roller Table"
+    ];
+    const MINUTES = [3,5,8,12];
+    let opts = { mins:5, spies:1, packs:[Object.keys(PACKS)[0]], peek:true };
+
+    function chipRow(body, label, items, isSel, onTap, multi){
+      body.appendChild(api.el("div","tinylabel",label));
+      const wrap = api.el("div","center");
+      items.forEach(it=>{
+        const chip = api.el("span","chip"+(isSel(it)?" sel":""),api.esc(String(it.label!==undefined?it.label:it)));
+        chip.onclick=()=>{ onTap(it); setup(); }; // re-render keeps all rows in sync
+        wrap.appendChild(chip);
+      });
+      body.appendChild(wrap);
+    }
+
+    function setup(){
+      const body = api.screen("Spy");
+      body.appendChild(api.el("p","hint","Pass the phone — everyone secretly sees the location, except the spy (or spies!). Interrogate each other: spies bluff and try to guess the location; everyone else hunts the spies."));
+
+      chipRow(body,"Location packs (tap to mix)",Object.keys(PACKS),
+        p=>opts.packs.includes(p),
+        p=>{ const i=opts.packs.indexOf(p);
+          if(i>=0){ if(opts.packs.length>1) opts.packs.splice(i,1); }
+          else opts.packs.push(p); }, true);
+
+      const canTwo = api.players().length>=5;
+      chipRow(body,"Spies",[{label:"1 spy",v:1},{label:canTwo?"2 spies":"2 spies (needs 5+)",v:2}],
+        it=>opts.spies===it.v,
+        it=>{ if(it.v===2&&!canTwo) return; opts.spies=it.v; }, false);
+
+      chipRow(body,"Discussion time",MINUTES.map(m=>({label:m+" min",v:m})),
+        it=>opts.mins===it.v,
+        it=>{opts.mins=it.v;}, false);
+
+      chipRow(body,"Location list during game",[{label:"Show 👀",v:true},{label:"Hidden 🙈",v:false}],
+        it=>opts.peek===it.v,
+        it=>{opts.peek=it.v;}, false);
+
+      const go = api.el("button","btn","Deal roles");
+      go.onclick=deal;
+      body.appendChild(go);
+    }
+
+    function pool(){ return opts.packs.flatMap(p=>PACKS[p]||[]); }
+
+    function deal(){
+      const players = api.players();
+      const spies = api.shuffle(players).slice(0, Math.min(opts.spies, players.length-2));
+      const loc = api.pick(pool());
+      let i = 0;
+      function handTo(){
+        if(i>=players.length) return discussion(spies,loc,players);
+        const p = players[i];
+        const body = api.screen("Pass the phone",{onBack:setup});
+        body.appendChild(api.el("div","bigword","📱"));
+        body.appendChild(api.el("h2","center",`Give the phone to<br>${api.esc(p)}`));
+        const b = api.el("button","btn",`I'm ${api.esc(p)} — show my role`);
+        b.onclick=()=>reveal(p);
+        body.appendChild(b);
+      }
+      function reveal(p){
+        const body = api.screen("Your role — keep it secret!",{back:false});
+        if(spies.includes(p)){
+          body.appendChild(api.el("div","megaemoji","🕵️"));
+          body.appendChild(api.el("h2","center","You are "+(spies.length>1?"a":"the")+" SPY"));
+          body.appendChild(api.el("p","hint",(spies.length>1?"There is another spy out there — but you don't know who. ":"")+"You don't know the location. Blend in, answer vaguely, and work out where everyone is."));
+        }else{
+          body.appendChild(api.el("div","megaemoji","📍"));
+          body.appendChild(api.el("h2","center",api.esc(loc)));
+          body.appendChild(api.el("p","hint","Answer questions like you belong there — but don't make it too obvious for the spy!"));
+        }
+        const b = api.el("button","btn secondary","Got it — hide & pass on");
+        b.onclick=()=>{i++;handTo();};
+        body.appendChild(b);
+      }
+      handTo();
+    }
+
+    function discussion(spies,loc,players){
+      let left = opts.mins*60;
+      const body = api.screen("Interrogation!",{onBack:setup});
+      body.appendChild(api.el("p","hint","Take turns asking each other questions about the location. Vague answers = suspicious. Anyone can call a vote at any time."));
+      const clock = api.el("div","clock",fmt(left));
+      const bar = api.el("div","timerbar","<div style='width:100%'></div>");
+      body.appendChild(clock); body.appendChild(bar);
+      if(opts.peek){
+        const d = api.el("details","peek",
+          `<summary>👀 Peek at all possible locations</summary><p>${api.shuffle(pool()).map(api.esc).join(" · ")}</p>`);
+        body.appendChild(d);
+      }
+      const stop = api.el("button","btn red","🚨 We're accusing someone — reveal!");
+      stop.onclick=()=>revealEnd(spies,loc);
+      body.appendChild(stop);
+      const spyGuess = api.el("button","btn ghost","🕵️ Spy wants to guess the location");
+      spyGuess.onclick=()=>revealEnd(spies,loc);
+      body.appendChild(spyGuess);
+      function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+      api.every(1000,()=>{
+        left--;
+        clock.textContent=fmt(left);
+        bar.firstChild.style.width=(left/(opts.mins*60)*100)+"%";
+        if(left<=0){api.beep(220,.5);revealEnd(spies,loc);}
+      });
+    }
+
+    function revealEnd(spies,loc){
+      const body = api.screen("The reveal",{onBack:setup});
+      body.appendChild(api.el("div","megaemoji","🕵️"));
+      body.appendChild(api.el("h2","center",(spies.length>1?"The spies were":"The spy was")+`<br>${spies.map(api.esc).join(" & ")}!`));
+      body.appendChild(api.el("div","panel",`<p class="center" style="font-size:1.05rem">The location was <b>${api.esc(loc)}</b></p>`));
+      body.appendChild(api.el("p","hint","Spies win if they guessed the location or survived the vote. Otherwise, the group wins!"));
+      const again = api.el("button","btn","Play again — same settings");
+      again.onclick=deal;
+      body.appendChild(again);
+      const change = api.el("button","btn secondary","Change settings");
+      change.onclick=setup;
+      body.appendChild(change);
+    }
+
+    setup();
+  }
+});
+
+/* ---------- 7 SECONDS ---------- */
+PG.register({
+  id:"seven", name:"7 Seconds", icon:PG.icons.clock, color:"#4fc3f7", spicy:true,
+  tagline:"Ridiculous challenges. Seven seconds. Go!",
+  needsPlayers:true, minPlayers:2,
+  start(api){
+    const CHALLENGES = [
+      "Name 5 animals that live in water",
+      "Do 7 jumping jacks",
+      "Name 3 songs by one artist",
+      "Say the alphabet skipping every vowel",
+      "Name 5 pizza toppings",
+      "Make everyone laugh (or at least smile)",
+      "Name 4 countries starting with 'B'",
+      "Impersonate a chicken laying an egg",
+      "Name 5 things in a bathroom",
+      "Spell your full name backwards",
+      "Name 3 films with numbers in the title",
+      "Touch 5 different objects that are blue",
+      "Name 5 fruits that aren't red",
+      "Do your best evil villain laugh",
+      "Name 4 superheroes not from Marvel",
+      "Count to 15 in a silly voice",
+      "Name 5 things you'd take to a desert island",
+      "High-five everyone in the room",
+      "Name 3 capital cities in Europe",
+      "Pretend to be a T-Rex making breakfast",
+      "Name 5 words that rhyme with 'cat'",
+      "Strike 3 different yoga poses",
+      "Name 4 flavours of ice cream",
+      "Say a tongue twister 3 times fast",
+      "Name 5 jobs that start with 'P'",
+      "Act out brushing a giant's teeth",
+      "Name 3 things older than 100 years",
+      "Applaud yourself dramatically",
+      "Name 5 board games",
+      "Wink at everyone in the room one by one",
+      "Name 4 things that are yellow and edible",
+      "Pretend you're stuck in an invisible box",
+      "Name 5 sports played with a ball",
+      "Compliment the person to your right, sincerely",
+      "Name 3 famous scientists",
+      "Do a slow-motion action-film dive",
+      "Name 5 breakfast foods",
+      "Sing 'Happy Birthday' as a heavy-metal song",
+      "Name 4 insects",
+      "Make up a 4-word slogan for this party",
+      "Name 5 school subjects",
+      "Walk like a crab across the room",
+      "Name 3 words in another language",
+      "Point at 5 things and name them in a robot voice",
+      "Name 4 famous bald people"
+    ];
+    if(api.adult()) CHALLENGES.push(
+      "Deliver your smoothest pickup line to the player opposite you",
+      "Do your sexiest hair flip",
+      "Name 5 celebrity crushes",
+      "Wink and finger-guns at every player",
+      "Describe your worst date in 7 seconds flat",
+      "Blow a kiss to every player",
+      "Name 3 red flags you've personally ignored",
+      "Say 'hey there' in your most flirtatious voice, twice",
+      "Name 5 good first-date spots",
+      "Serenade the person to your left",
+      "Do your best 'caught checking someone out' recovery",
+      "Give a smoldering look to the camera (someone's phone) for the full 7 seconds"
+    );
+
+    function play(){
+      const players = api.shuffle(api.players());
+      const scores = players.map(n=>({name:n,pts:0}));
+      const d = api.deck(CHALLENGES);
+      const total = players.length*3;
+      let turn = 0;
+
+      function next(){
+        if(turn>=total) return api.endScreen(scores,play);
+        const p = players[turn%players.length];
+        turn++;
+        const ch = d.draw();
+        const body = api.screen(`Turn ${turn}/${total}`);
+        body.appendChild(api.el("div","tinylabel",api.esc(p)+" — get ready"));
+        body.appendChild(api.el("div","panel",`<p style="font-size:1.25rem;font-weight:800;text-align:center;line-height:1.4;padding:8px">${api.esc(ch)}</p>`));
+        const go = api.el("button","btn","▶️ Start 7 seconds");
+        go.onclick=()=>run(p,ch);
+        body.appendChild(go);
+      }
+
+      function run(p,ch){
+        let left = 7.0;
+        const body = api.screen("GO!",{back:false});
+        body.appendChild(api.el("div","tinylabel",api.esc(p)));
+        body.appendChild(api.el("div","panel",`<p style="font-size:1.1rem;font-weight:700;text-align:center;line-height:1.4">${api.esc(ch)}</p>`));
+        const clock = api.el("div","clock pulse","7.0");
+        clock.style.fontSize="4rem";
+        const bar = api.el("div","timerbar","<div style='width:100%'></div>");
+        body.appendChild(clock); body.appendChild(bar);
+        api.beep(880,.15);
+        api.every(100,()=>{
+          left = Math.max(0, left-0.1);
+          clock.textContent = left.toFixed(1);
+          bar.firstChild.style.width=(left/7*100)+"%";
+          if(Math.abs(left-Math.round(left))<0.01 && left>0) api.beep(600,.05,.08);
+          if(left<=0){ api.beep(220,.5); judge(p); }
+        });
+      }
+
+      function judge(p){
+        const body = api.screen("Time's up!",{back:false});
+        body.appendChild(api.el("div","megaemoji","🧑‍⚖️"));
+        body.appendChild(api.el("h2","center","Did "+api.esc(p)+" nail it?"));
+        body.appendChild(api.el("p","hint","The group decides. Be fair. Or don't."));
+        const row = api.el("div","btnrow");
+        const no = api.el("button","btn red","❌ Failed");
+        const yes = api.el("button","btn green","✅ Nailed it");
+        yes.onclick=()=>{scores.find(s=>s.name===p).pts++;api.beep(1100,.15);next();};
+        no.onclick=()=>{api.beep(240,.3);next();};
+        row.appendChild(no); row.appendChild(yes);
+        body.appendChild(row);
+      }
+
+      next();
+    }
+    play();
+  }
+});
+
+/* ---------- SPIN THE BOTTLE ---------- */
+PG.register({
+  id:"bottle", name:"Spin the Bottle", icon:PG.icons.bottle, color:"#b95cff",
+  tagline:"Classic. The bottle decides your fate.",
+  needsPlayers:true, minPlayers:3,
+  start(api){
+    function play(){
+      const players = api.players();
+      const body = api.screen("Spin the Bottle");
+      body.appendChild(api.el("p","hint","Tap the bottle to spin. Whoever it lands on... the group decides what happens 😏 (Pro tip: combine with Card Night dares.)"));
+
+      const wrap = api.el("div","bottlewrap");
+      const n = players.length;
+      const seats = [];
+      players.forEach((p,i)=>{
+        const ang = (i/n)*2*Math.PI - Math.PI/2;
+        const seat = api.el("div","bottleseat",api.esc(p));
+        seat.style.left = (50 + 46*Math.cos(ang))+"%";
+        seat.style.top  = (50 + 46*Math.sin(ang))+"%";
+        wrap.appendChild(seat);
+        seats.push({seat, deg: (i/n)*360 - 90});
+      });
+      const bottle = api.el("div",null,"🍾");
+      bottle.id="bottle";
+      wrap.appendChild(bottle);
+      body.appendChild(wrap);
+
+      let rotation = 0, spinning = false;
+      function spin(){
+        if(spinning) return;
+        spinning = true;
+        seats.forEach(s=>s.seat.classList.remove("picked"));
+        const idx = Math.floor(Math.random()*n);
+        // bottle emoji points up-right by default; add offset so the neck points at the seat
+        const targetDeg = seats[idx].deg + 45;
+        const spins = 3 + Math.floor(Math.random()*3);
+        rotation += spins*360 + ((targetDeg - (rotation % 360)) + 360) % 360;
+        bottle.classList.add("spinning");
+        bottle.style.transform = `translate(-50%,-50%) rotate(${rotation}deg)`;
+        api.beep(700,.1);
+        api.after(3300,()=>{
+          spinning = false;
+          bottle.classList.remove("spinning");
+          seats[idx].seat.classList.add("picked");
+          api.beep(1200,.2);
+          api.flash(`<div class="megaemoji">🍾</div><h2>${api.esc(players[idx])}!</h2><p class="hint">The bottle has spoken.</p>`,1600);
+        });
+      }
+      bottle.onclick = spin;
+      wrap.onclick = e => { if(e.target===wrap) spin(); };
+
+      const spinB = api.el("button","btn","🌀 Spin!");
+      spinB.onclick = spin;
+      body.appendChild(spinB);
+    }
+    play();
+  }
+});
+
+/* ---------- KARAOKE ---------- */
+PG.register({
+  id:"karaoke", name:"Karaoke", icon:PG.icons.mic, color:"#ff7847", spicy:true,
+  tagline:"Backing tracks with on-screen lyrics, plus sing-off challenges",
+  needsPlayers:false,
+  start(api){
+    const PROMPTS = [
+      "Sing a song with the word 'love' in it",
+      "Sing a song with 'baby' in it",
+      "Sing a song with 'night' in it",
+      "Sing a song with 'fire' in it",
+      "Sing a song with 'dance' in it",
+      "Sing the chorus of a 90s hit",
+      "Sing a Disney song",
+      "Sing a Christmas song — whatever the season",
+      "Sing the first song you ever loved",
+      "Sing a song by ABBA",
+      "Sing a Beatles song",
+      "Sing a song from a film",
+      "Sing a TV theme tune",
+      "Sing a one-hit wonder",
+      "Sing a boyband or girlband track",
+      "Sing something by Queen",
+      "Sing a song you only half know — with total confidence",
+      "Pick a partner and split a duet",
+      "Sing a nursery rhyme like a rock star",
+      "Sing Happy Birthday as opera",
+      "Sing a football chant",
+      "Sing an advert jingle",
+      "Rap any song instead of singing it",
+      "Sing a ballad to an object in the room",
+      "Sing the alphabet to the tune of any song",
+      "Perform a Eurovision-style banger (invent one if needed)",
+      "Whisper the verse, belt the chorus",
+      "Sing both parts of a duet yourself",
+      "Do a country version of a pop song",
+      "Sing the saddest song you know while grinning",
+      "Sing a song from the year you were born",
+      "Sing your guilty-pleasure song, zero shame",
+      "Sing an Oasis song in your best Manchester accent",
+      "Sing a Spice Girls song with the moves",
+      "Hum a song — the group must guess it before you finish",
+      "Sing a song chosen by the person to your left",
+      "Perform like you're headlining Glastonbury",
+      "Sing a lullaby version of a heavy metal song"
+    ];
+    if(api.adult()) PROMPTS.push(
+      "Serenade the person to your right like it's a rom-com finale",
+      "Sing a breakup song at an imaginary ex — with feeling",
+      "Sing a love song to a photo in your camera roll",
+      "Give your sultriest jazz-club performance of any song",
+      "Duet with the person opposite — unbroken eye contact",
+      "Freestyle a verse about someone in this room's love life",
+      "Sing the cheesiest love song you know, on one knee"
+    );
+
+    function menu(){
+      const body = api.screen("Karaoke");
+      body.appendChild(api.el("p","hint","Two ways to sing: load karaoke backing tracks with on-screen lyrics (streams from YouTube, needs internet), or play Song Roulette — no music needed."));
+      const t = api.el("button","btn","🎵 Backing tracks & lyrics");
+      t.onclick=tracks;
+      body.appendChild(t);
+      const r = api.el("button","btn secondary","🎲 Song Roulette — sing-off challenges");
+      r.onclick=roulette;
+      body.appendChild(r);
+      body.appendChild(api.el("p","hint","Backing tracks play licensed karaoke videos via YouTube — nothing dodgy, all above board."));
+    }
+
+    function tracks(){
+      const body = api.screen("Backing tracks",{onBack:menu});
+      body.appendChild(api.el("p","hint","Type a song or artist — karaoke versions (music + lyrics on screen) load below. Cast or plug into a TV for the full pub-karaoke effect."));
+      const addrow = api.el("div","addrow");
+      const input = api.el("input");
+      input.placeholder="e.g. Angels Robbie Williams…"; input.maxLength=80;
+      const goB = api.el("button","iconbtn","🔍");
+      addrow.appendChild(input); addrow.appendChild(goB);
+      body.appendChild(addrow);
+
+      const quick = api.el("div","center");
+      ["Oasis","Queen hits","80s classics","Disney songs","Spice Girls","Power ballads"].forEach(q=>{
+        const chip = api.el("span","chip",api.esc(q));
+        chip.onclick=()=>{ input.value=q; load(q); };
+        quick.appendChild(chip);
+      });
+      body.appendChild(quick);
+
+      const playerWrap = api.el("div");
+      body.appendChild(playerWrap);
+
+      function load(q){
+        q = (q||"").trim();
+        if(!q) return;
+        const url = "https://www.youtube.com/embed?listType=search&list=" +
+          encodeURIComponent(q + " karaoke lyrics") + "&rel=0";
+        playerWrap.innerHTML = `<div class="ytwrap"><iframe src="${url}" title="Karaoke player" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>
+          <p class="hint">Use the player's ⏭ to browse versions of your song. No video showing? Check your internet, or tap below.</p>`;
+        const alt = api.el("button","btn ghost","Open search on YouTube instead");
+        alt.onclick=()=>window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q+" karaoke lyrics"),"_blank");
+        playerWrap.appendChild(alt);
+      }
+      goB.onclick=()=>load(input.value);
+      input.onkeydown=e=>{ if(e.key==="Enter") load(input.value); };
+    }
+
+    function roulette(){
+      const ps = api.players();
+      const scored = ps.length>=2;
+      const scores = ps.map(n=>({name:n,pts:0}));
+      const d = api.deck(PROMPTS);
+      let turn = 0;
+
+      function next(){
+        const body = api.screen("Song Roulette",{onBack:menu});
+        const singer = scored ? ps[turn%ps.length] : null;
+        turn++;
+        if(singer) body.appendChild(api.el("div","tinylabel","🎤 "+api.esc(singer)+"'s turn"));
+        body.appendChild(api.el("div","panel",`<p style="font-size:1.3rem;font-weight:800;text-align:center;line-height:1.45;padding:10px 4px">${api.esc(d.draw())}</p>`));
+        body.appendChild(api.el("p","hint","No backing track needed — sing it loud. The group decides if it counts!"));
+        if(scored){
+          const row = api.el("div","btnrow");
+          const flop = api.el("button","btn red","😬 Flopped");
+          const nail = api.el("button","btn green","🎤 Nailed it");
+          nail.onclick=()=>{ scores.find(s=>s.name===singer).pts++; api.beep(1100,.15); next(); };
+          flop.onclick=()=>{ api.beep(240,.3); next(); };
+          row.appendChild(flop); row.appendChild(nail);
+          body.appendChild(row);
+          const fin = api.el("button","btn ghost","Finish — show scores");
+          fin.onclick=()=>api.endScreen(scores,roulette);
+          body.appendChild(fin);
+        }else{
+          const nx = api.el("button","btn","Next challenge ➜");
+          nx.onclick=next;
+          body.appendChild(nx);
+          body.appendChild(api.el("p","hint","Tip: add players (👥 on the home screen) to keep score."));
+        }
+      }
+      next();
+    }
+
+    menu();
+  }
+});
+
+// [GAMES:END]
+
+window.addEventListener("load", PG.init);
+
+// PWA: offline support when hosted (no-op when opened as a local file)
+if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+  window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
